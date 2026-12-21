@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:webhead;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  h2:
+    console:
+      enabled: false
+
+app:
+  resources:
+    storage-directory: target/test-uploads
