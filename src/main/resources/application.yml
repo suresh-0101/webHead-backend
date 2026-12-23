@@ -1,62 +1,55 @@
-
-  spring:
-    application:
-      name: WebHead
-
-    datasource:
-      url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_DATABASE}?sslmode=${DB_SSLMODE}
-      driver-class-name: org.postgresql.Driver
-      username: ${DB_USERNAME}
-      password: ${DB_PASSWORD}
-
-    jpa:
+spring:
+  application:
+    name: WebHead
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:webhead}?sslmode=${DB_SSLMODE:disable}}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
       hibernate:
-        ddl-auto: validate
-      open-in-view: false
-      show-sql: false
-      properties:
-        hibernate:
-          dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:local-not-configured}
+            client-secret: ${GOOGLE_CLIENT_SECRET:local-not-configured}
+            scope:
+              - openid
+              - profile
+              - email
+server:
+port: ${PORT:8080}
+forward-headers-strategy: framework
 
-    flyway:
-      enabled: true
+management:
+endpoints:
+  web:
+    exposure:
+      include: health,info
+endpoint:
+  health:
+    show-details: never
 
-    servlet:
-      multipart:
-        max-file-size: 20MB
-        max-request-size: 21MB
-
-    security:
-      oauth2:
-        client:
-          registration:
-            google:
-              client-id: ${GOOGLE_CLIENT_ID}
-              client-secret: ${GOOGLE_CLIENT_SECRET}
-              scope:
-                - openid
-                - profile
-                - email
-
-  server:
-    port: ${PORT}
-    forward-headers-strategy: framework
-
-  management:
-    endpoints:
-      web:
-        exposure:
-          include: health,info
-    endpoint:
-      health:
-        show-details: never
-
-  app:
-    frontend-url: ${FRONTEND_URL}
-    jwt:
-      secret: ${JWT_SECRET}
-      access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES}
-      refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS}
-    resources:
-      storage-directory: ${RESOURCE_STORAGE_DIRECTORY}
-      max-pdf-size: 20MB
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET:change-this-development-secret-at-least-32-characters}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:15}
+    refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:30}
+  resources:
+    storage-directory: ${RESOURCE_STORAGE_DIRECTORY:./uploads/resources}
+    max-pdf-size: 20MB
