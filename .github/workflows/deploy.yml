@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -65,36 +64,44 @@ jobs:
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
 
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
 
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
 
-      # 6. Copy JAR to EC2
+      # 6. Test SSH connectivity
+      - name: Test EC2 connectivity
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          echo "Testing EC2 port 22..."
+          nc -vz -w 10 "$EC2_HOST" 22
+
+      # 7. Copy JAR to EC2
       - name: Upload JAR to EC2
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          scp -i ~/.ssh/id_ed25519 \
+          scp -i "$HOME/.ssh/id_ed25519" \
             -o StrictHostKeyChecking=yes \
             app.jar \
-            ${EC2_USER}@${EC2_HOST}:/home/${EC2_USER}/webhead-app/webhead.jar.new
+            "${EC2_USER}@${EC2_HOST}:/home/${EC2_USER}/webhead-app/webhead.jar.new"
 
-      # 7. Replace JAR and restart backend
+      # 8. Replace JAR and restart backend
       - name: Deploy and restart application
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 \
+          ssh -i "$HOME/.ssh/id_ed25519" \
             -o StrictHostKeyChecking=yes \
-            ${EC2_USER}@${EC2_HOST} \
-            'mv /home/ec2-user/webhead-app/webhead.jar.new /home/ec2-user/webhead-app/webhead.jar &&
+            "${EC2_USER}@${EC2_HOST}" \
+            "mv /home/${EC2_USER}/webhead-app/webhead.jar.new /home/${EC2_USER}/webhead-app/webhead.jar &&
              sudo -n /usr/bin/systemctl restart webhead-app &&
              sleep 5 &&
-             sudo -n /usr/bin/systemctl is-active webhead-app'
+             sudo -n /usr/bin/systemctl is-active webhead-app"
