@@ -303,7 +303,7 @@ public class ResourceService {
         String myRole = memberships.findByCommunityAndUser(resource.getModule().getCommunity(), actor)
                 .map(CommunityMember::getRole).orElse(null);
         String url = "PDF".equals(resource.getResourceType())
-                ? "/api/resources/" + resource.getId() + "/file" : resource.getResourceUrl();
+                ? "/resources/" + resource.getId() + "/file" : resource.getResourceUrl();
         return new ResourceResponse(resource.getId().toString(), resource.getModule().getId().toString(),
                 resource.getTitle(), resource.getDescription(), resource.getResourceType(), url,
                 resource.getStatus(), resource.getCreator().getId().toString(), resource.getCreator().getUsername(),

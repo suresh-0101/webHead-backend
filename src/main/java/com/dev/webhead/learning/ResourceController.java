@@ -67,6 +67,7 @@ public class ResourceController {
     public ResponseEntity<InputStreamResource> pdf(@PathVariable String id,
                                                    @AuthenticationPrincipal String userId) throws IOException {
         Path file = resources.pdfFile(id, userId);
+        System.out.println("file path :"+file);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .contentLength(Files.size(file))
